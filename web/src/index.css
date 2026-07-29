@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #0b0d12;
+  color: #dde3ee;
+  font-family: "Pretendard", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  overflow: hidden;
+}
+
+/* 현장에서 raw 응답을 많이 읽게 되므로 고정폭 가독성을 우선한다 */
+.mono {
+  font-family: "Cascadia Mono", "D2Coding", Consolas, "Courier New", monospace;
+  font-variant-ligatures: none;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #0b0d12;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a3140;
+  border-radius: 5px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3a4356;
+}
+
+input,
+select,
+textarea {
+  background: #141822;
+  border: 1px solid #2a3140;
+  border-radius: 4px;
+  padding: 5px 8px;
+  color: #dde3ee;
+  outline: none;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #4b7bd4;
+}
+input[type="range"] {
+  padding: 0;
+  border: none;
+  background: transparent;
+}

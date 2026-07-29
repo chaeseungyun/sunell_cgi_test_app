@@ -1,0 +1,43 @@
+{
+  "name": "cgi-camera-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sunell 계열 CGI 카메라 현장 검증 도구 (연결/스트리밍/PTZ/프리셋)",
+  "scripts": {
+    "dev": "concurrently -n mock,api,web -c magenta,cyan,green \"npm:dev:mock\" \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "tsx watch server/index.ts",
+    "dev:web": "vite",
+    "dev:mock": "tsx watch mock/index.ts",
+    "mock": "tsx mock/index.ts",
+    "build": "vite build",
+    "start": "cross-env SERVE_STATIC=1 tsx server/index.ts",
+    "start:with-mock": "concurrently -n mock,app -c magenta,cyan \"npm:mock\" \"npm:start\"",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx mock/selftest.ts",
+    "check": "npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "ffmpeg-static": "^5.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.13",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^24.3.0",
+    "@types/react": "^19.1.12",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.2",
+    "concurrently": "^9.2.1",
+    "cross-env": "^10.0.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "tailwindcss": "^4.1.13",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.4",
+    "zustand": "^5.0.8"
+  }
+}
