@@ -10,8 +10,30 @@ import { DEFAULT_TARGET } from "../../shared/types.js";
 import { CgiClient } from "../core/cgiClient.js";
 import { recorder } from "../core/recorder.js";
 
+/**
+ * 시작 대상. 환경변수로 덮을 수 있다.
+ *
+ * 카메라 2대를 각각 다른 인스턴스로 볼 때, 양쪽이 같은 기본값으로 뜨면 두 화면이
+ * 같은 장비를 보게 된다. 프로세스마다 대상을 미리 박아 그 사고를 없앤다.
+ * UI 는 시작할 때 이 값을 읽어 가므로 (App 의 refreshState) 따로 입력하지 않아도 된다.
+ */
+function initialTarget(): CameraTarget {
+  const target = { ...DEFAULT_TARGET };
+  // TARGET_BLANK=1 — 대상을 비워 둔다. 기본값이 우연히 맞아떨어져 탐색·연결 단계를
+  // 건너뛰는 일을 막는다. 현장 흐름(찾기 → 고르기 → 연결)을 연습하려면 이게 필요하다.
+  if (process.env.TARGET_BLANK === "1") {
+    target.host = "";
+    return target;
+  }
+  const host = process.env.TARGET_HOST;
+  const port = Number(process.env.TARGET_PORT);
+  if (host) target.host = host;
+  if (Number.isInteger(port) && port > 0 && port < 65536) target.port = port;
+  return target;
+}
+
 const state: SessionState = {
-  target: { ...DEFAULT_TARGET },
+  target: initialTarget(),
   writeEnabled: false,
   backups: {},
 };

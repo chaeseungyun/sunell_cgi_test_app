@@ -237,6 +237,8 @@ interface Session {
 
 export interface RtspServerOptions {
   port: number;
+  /** 바인드 주소. 목을 여러 대 띄울 때 IP 로 가르기 위해 쓴다. 기본은 모든 인터페이스. */
+  host?: string;
   path: string;
   width: number;
   height: number;
@@ -276,10 +278,11 @@ export class RtspServer {
     // SDP 에 실을 SPS/PPS 를 미리 확보해 둔다 (첫 DESCRIBE 가 곧바로 오므로).
     this.source.start();
 
+    const host = this.opts.host ?? "0.0.0.0";
     this.server = createServer((socket) => this.onConnection(socket));
     this.server.on("error", (e) => this.note(`서버 오류: ${e.message}`));
-    this.server.listen(this.opts.port, "0.0.0.0", () =>
-      this.note(`RTSP 대기 중 rtsp://0.0.0.0:${this.opts.port}${this.opts.path}`),
+    this.server.listen(this.opts.port, host, () =>
+      this.note(`RTSP 대기 중 rtsp://${host}:${this.opts.port}${this.opts.path}`),
     );
   }
 
