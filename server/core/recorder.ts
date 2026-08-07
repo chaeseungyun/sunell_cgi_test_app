@@ -42,13 +42,25 @@ class Recorder extends EventEmitter {
   private ring: CgiTransaction[] = [];
   private stream?: WriteStream;
   private file?: string;
+  private label?: string;
 
-  /** 세션 시작. 새 JSONL 파일을 연다. */
-  start(): string {
+  /**
+   * 세션 시작. 새 JSONL 파일을 연다.
+   *
+   * label 은 파일명 꼬리표다. 대상 IP 를 넣어 두면 카메라 2대를 동시에 검증할 때
+   * 어느 파일이 어느 장비 것인지 파일명만 보고 가릴 수 있다. 타임스탬프만으로는
+   * 두 프로세스가 같은 밀리초에 시작하면 파일명이 겹쳐 두 장비의 기록이 한 파일에
+   * 섞인다 — 꼬리표가 그걸 막는다.
+   *
+   * 인자를 생략하면 직전 꼬리표를 유지한다 (record() 의 암묵적 재시작용).
+   */
+  start(label = this.label): string {
     this.stop();
+    this.label = label;
     mkdirSync(RECORDINGS_DIR, { recursive: true });
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-    this.file = join(RECORDINGS_DIR, `session-${stamp}.jsonl`);
+    const tag = label ? `-${label.replace(/[^A-Za-z0-9._-]+/g, "_")}` : "";
+    this.file = join(RECORDINGS_DIR, `session-${stamp}${tag}.jsonl`);
     this.stream = createWriteStream(this.file, { flags: "a" });
     return this.file;
   }

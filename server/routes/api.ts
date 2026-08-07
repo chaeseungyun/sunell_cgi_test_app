@@ -67,7 +67,7 @@ api.post("/write-mode", (req, res) => {
 });
 
 api.post("/session/start-recording", (_req, res) => {
-  res.json({ file: recorder.start() });
+  res.json({ file: recorder.start(session.getTarget().host || undefined) });
 });
 
 // --- 탐색 -------------------------------------------------------------------

@@ -47,7 +47,11 @@ export function getTarget(): CameraTarget {
 }
 
 export function setTarget(patch: Partial<CameraTarget>): CameraTarget {
+  const before = state.target.host;
   Object.assign(state.target, patch);
+  // 대상 장비가 바뀌면 기록 파일도 새로 연다. 한 파일에 두 장비가 섞이면
+  // 귀국 후 어느 응답이 어느 장비 것인지 가릴 수 없다.
+  if (state.target.host && state.target.host !== before) recorder.start(state.target.host);
   return state.target;
 }
 
@@ -106,7 +110,7 @@ export function client(): CgiClient {
 }
 
 export function ensureRecording(): string {
-  return recorder.currentFile ?? recorder.start();
+  return recorder.currentFile ?? recorder.start(state.target.host || undefined);
 }
 
 /** 쓰기 작업 가드. 서비스가 아니라 라우트 진입점에서 부른다. */

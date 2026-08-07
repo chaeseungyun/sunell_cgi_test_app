@@ -13,7 +13,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { api, proxy } from "./routes/api.js";
 import { recorder } from "./core/recorder.js";
-import { WriteBlockedError } from "./services/session.js";
+import { getTarget, WriteBlockedError } from "./services/session.js";
 import { stopRtspBridge } from "./services/stream.js";
 import { localSubnets } from "./services/discovery.js";
 
@@ -83,7 +83,9 @@ function openBrowser(url: string): void {
   }
 }
 
-const file = recorder.start();
+// 대상을 아직 모르면 (TARGET_BLANK) 인스턴스를 가리키는 포트를 꼬리표로 쓴다.
+// 붙는 순간 setTarget 이 대상 IP 로 파일을 새로 연다.
+const file = recorder.start(getTarget().host || `port${PORT}`);
 
 const server = app.listen(PORT, () => {
   console.log("");
