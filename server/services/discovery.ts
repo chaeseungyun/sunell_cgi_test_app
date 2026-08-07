@@ -127,9 +127,19 @@ async function pool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>
   return results;
 }
 
-/** 이 PC 가 물려 있는 /24 대역 후보. 스캔 시작값 자동 제안용. */
+/**
+ * 이 PC 가 물려 있는 /24 대역 후보. 스캔 시작값 자동 제안용.
+ *
+ * DISCOVERY_SUBNETS 로 대역을 앞에 끼워 넣을 수 있다 (쉼표 구분).
+ * 목을 루프백에 띄워 리허설할 때 쓴다 — 루프백은 internal 이라 아래 루프가 걸러내므로
+ * 이 통로 없이는 자동 찾기가 목을 영원히 못 본다.
+ */
 export function localSubnets(): string[] {
   const out: string[] = [];
+  for (const s of (process.env.DISCOVERY_SUBNETS ?? "").split(",")) {
+    const subnet = s.trim();
+    if (subnet) out.push(subnet);
+  }
   for (const list of Object.values(networkInterfaces())) {
     for (const ni of list ?? []) {
       if (ni.family !== "IPv4" || ni.internal) continue;

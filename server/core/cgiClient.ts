@@ -89,6 +89,11 @@ export class CgiClient {
   constructor(private readonly target: CameraTarget) {}
 
   get origin(): string {
+    // 대상 미지정으로 뜬 경우 (TARGET_BLANK). 여기서 막지 않으면 http://:8080 같은
+    // URL 이 만들어져 "Invalid URL" 로만 보인다. 무엇을 해야 하는지 알려 준다.
+    if (!this.target.host) {
+      throw new Error("대상 카메라가 지정되지 않았습니다. 연결 화면에서 카메라를 찾아 선택하세요.");
+    }
     return `http://${this.target.host}:${this.target.port}`;
   }
 

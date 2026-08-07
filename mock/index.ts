@@ -18,10 +18,33 @@ import { RtspServer } from "./rtspServer.js";
 
 const PORT = Number(process.env.MOCK_PORT ?? 8080);
 const RTSP_PORT = Number(process.env.MOCK_RTSP_PORT ?? 8554);
+
+/**
+ * 바인드 주소. 기본은 모든 인터페이스 — 지금까지의 동작 그대로다.
+ *
+ * 목을 2대 띄울 때 127.0.0.1 / 127.0.0.2 처럼 서로 다른 주소를 주면 포트는 그대로 두고
+ * IP 로만 갈라진다. 실물 현장이 "IP 다름 / 포트 같음" 이라 그 형태를 맞추기 위한 것이다.
+ */
+const HOST = process.env.MOCK_HOST ?? "0.0.0.0";
+
+/** 응답·로그에 실을 주소. 0.0.0.0 은 붙을 수 없는 주소라 루프백으로 바꿔 광고한다. */
+const ADVERTISE = HOST === "0.0.0.0" ? "127.0.0.1" : HOST;
+
 const FRAME_W = 480;
 const FRAME_H = 360;
 const FPS = 8;
 const BOUNDARY = "myboundary";
+
+// 시작 프로파일을 환경변수로 고정한다. 목 2대를 서로 다른 기종으로 띄울 때 쓴다.
+// (실행 중 전환은 POST /mock/profile 로 계속 가능하다.)
+const PROFILE = process.env.MOCK_PROFILE;
+if (PROFILE) {
+  if (PROFILE in PROFILES) state.setProfile(PROFILE as MockProfile);
+  else
+    console.warn(
+      `[경고] 알 수 없는 MOCK_PROFILE=${PROFILE} — 무시합니다. 쓸 수 있는 값: ${Object.keys(PROFILES).join(", ")}`,
+    );
+}
 
 // 100ms 마다 PTZ 상태를 전진시킨다.
 setInterval(() => state.tick(100), 100);
@@ -141,7 +164,7 @@ function handleParam(q: URLSearchParams, res: ServerResponse): void {
             "protocolSoftwareVersion=v17.06_build000029",
             // 문서 원문이 '=' 앞뒤에 공백을 둔 형태라 그대로 재현한다 (파서 내성 확인).
             "rtspRule = rtsp://ip:port/snl/live/cameraid/streamed",
-            `rtspExample=rtsp://127.0.0.1:${RTSP_PORT}/snl/live/1/1`,
+            `rtspExample=rtsp://${ADVERTISE}:${RTSP_PORT}/snl/live/1/1`,
             "onvifUuid=4e043800-d3d9-122f-b19a-001c27561164",
           ].join("\r\n"),
         );
@@ -397,7 +420,7 @@ function handleVideo(q: URLSearchParams, res: ServerResponse): void {
   const type = (q.get("type") ?? "").toUpperCase();
 
   if (type === "RTSP") {
-    const url = `rtsp://127.0.0.1:${RTSP_PORT}/snl/live/${q.get("cameraID") ?? 1}/${q.get("streamID") ?? 1}`;
+    const url = `rtsp://${ADVERTISE}:${RTSP_PORT}/snl/live/${q.get("cameraID") ?? 1}/${q.get("streamID") ?? 1}`;
     return sendText(res, url);
   }
 
@@ -461,6 +484,7 @@ let rtspEnabled = process.env.MOCK_RTSP !== "0";
 
 const rtspServer = new RtspServer({
   port: RTSP_PORT,
+  host: HOST,
   path: "/snl/live/1/1",
   width: FRAME_W,
   height: FRAME_H,
@@ -592,14 +616,14 @@ const server = createServer((req, res) => {
   else proceed();
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, HOST, () => {
   console.log("");
   console.log("  Mock Camera (Sunell CGI 흉내)");
-  console.log(`  CGI       http://127.0.0.1:${PORT}/cgi-bin/`);
-  console.log(`  제어       http://127.0.0.1:${PORT}/mock/state`);
+  console.log(`  CGI       http://${ADVERTISE}:${PORT}/cgi-bin/`);
+  console.log(`  제어       http://${ADVERTISE}:${PORT}/mock/state`);
   console.log(`  계정       ${USER} / ${PASS}`);
   console.log(`  프로파일    ${state.profile.name}  (MJPEG 은 streamID=3)`);
-  console.log(`  RTSP      ${rtspEnabled ? `rtsp://127.0.0.1:${RTSP_PORT}/snl/live/1/1` : "비활성"}`);
+  console.log(`  RTSP      ${rtspEnabled ? `rtsp://${ADVERTISE}:${RTSP_PORT}/snl/live/1/1` : "비활성"}`);
   console.log("");
   startRtspSource();
 });
